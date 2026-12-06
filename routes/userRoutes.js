@@ -18,7 +18,6 @@ router.patch('/changeMyPassword', authController.changePassword);
 router.patch(
   '/updateMe',
   userController.uploadUserPhoto,
-  userController.resizeImage,
   userController.upadatME,
 );
 router.delete('/deleteMe', userController.deleteMe);

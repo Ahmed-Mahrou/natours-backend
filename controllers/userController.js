@@ -3,6 +3,7 @@ const sharp = require('sharp');
 const User = require('../models/userModel');
 const AppError = require('../util/appError');
 const factoryController = require('./factoryController');
+const uploadToCloudinary = require('../config/cloudinary');
 
 // const multerStorage = multer.diskStorage({
 //   destination: (req, file, cb) => {
@@ -25,20 +26,24 @@ const multerFilter = (req, file, cb) => {
 const upload = multer({
   storage: multerStorage,
   fileFilter: multerFilter,
+  limits: {
+    fileSize: 4 * 1024 * 1024,
+    files: 1,
+  },
 });
 
 exports.uploadUserPhoto = upload.single('photo');
 
-exports.resizeImage = async (req, res, next) => {
-  if (!req.file) return next();
-  req.file.filename = `user-${req.user._id}-${Date.now()}.jpeg`;
-  await sharp(req.file.buffer)
-    .resize(500, 500)
-    .toFormat('jpeg')
-    .jpeg({ quality: 90 })
-    .toFile(`public/img/users/${req.file.filename}`);
-  next();
-};
+// exports.resizeImage = async (req, res, next) => {
+//   if (!req.file) return next();
+//   req.file.filename = `user-${req.user._id}-${Date.now()}.jpeg`;
+//   await sharp(req.file.buffer)
+//     .resize(500, 500)
+//     .toFormat('jpeg')
+//     .jpeg({ quality: 90 })
+//     .toBuffer();
+//   next();
+// };
 
 exports.upadatME = async (req, res, next) => {
   if (!req.body) {
@@ -52,8 +57,32 @@ exports.upadatME = async (req, res, next) => {
   if (req.body.password || req.body.confirmPassword) {
     throw new AppError("you can't update password here", 400);
   }
+  let result;
+  if (req.file) {
+    const metadata = await sharp(req.file.buffer).metadata();
+    if (!['jpeg', 'png', 'webp'].includes(metadata.format)) {
+      throw new AppError('Invalid image format', 400);
+    }
+    const processedImage = await sharp(req.file.buffer)
+      .rotate()
+      .resize({
+        width: 1200,
+        height: 1200,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 80 })
+      .toBuffer();
+    result = await uploadToCloudinary(processedImage, 'natours/users');
+  }
+
   const userUpdates = {
-    photo: req.file ? req.file.filename : req.user.photo,
+    photo: req.file
+      ? {
+          url: result.secure_url,
+          publicId: result.public_id,
+        }
+      : req.user.photo,
     name: req.body.name || req.user.name,
     email: req.body.email || req.user.email,
   };
