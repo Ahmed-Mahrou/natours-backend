@@ -45,6 +45,7 @@ const userSchemaDefination = {
     type: String,
     default: 'default.jpg',
   },
+  photoPublicId: String,
   active: {
     type: Boolean,
     default: true,

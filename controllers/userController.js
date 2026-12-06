@@ -77,12 +77,8 @@ exports.upadatME = async (req, res, next) => {
   }
 
   const userUpdates = {
-    photo: req.file
-      ? {
-          url: result.secure_url,
-          publicId: result.public_id,
-        }
-      : req.user.photo,
+    photo: req.file ? result.secure_url : req.user.photo,
+    photoPublicId: req.file ? result.public_id : req.user.photoPublicId,
     name: req.body.name || req.user.name,
     email: req.body.email || req.user.email,
   };
