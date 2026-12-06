@@ -3,7 +3,7 @@ const sharp = require('sharp');
 const User = require('../models/userModel');
 const AppError = require('../util/appError');
 const factoryController = require('./factoryController');
-const uploadToCloudinary = require('../config/cloudinary');
+const uploadToCloudinary = require('../util/cloudinaryUpload');
 
 // const multerStorage = multer.diskStorage({
 //   destination: (req, file, cb) => {
